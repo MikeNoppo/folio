@@ -1,4 +1,5 @@
 import QtQuick
+import Folio 1.0
 import QtQuick.Controls
 
 // The buttons for how a folder is shown, and the ? for the shortcuts: quiet
@@ -43,7 +44,7 @@ Row {
         Accessible.name: text
         onClicked: buttons.host.helpVisible = !buttons.host.helpVisible
         FolioToolTip {
-            visible: help.hovered
+            visible: help.hovered && InputMode.pointer
             text: help.text
         }
         contentItem: Item {
@@ -54,12 +55,12 @@ Row {
                 radius: width / 2
                 color: "transparent"
                 border.width: 1
-                border.color: help.hovered ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.4)
+                border.color: help.hovered && InputMode.pointer ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.4)
                 FolioText {
                     anchors.centerIn: parent
                     text: "?"
                     size: 9
-                    color: help.hovered ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.6)
+                    color: help.hovered && InputMode.pointer ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.6)
                 }
             }
         }
