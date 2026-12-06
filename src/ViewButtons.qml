@@ -40,11 +40,12 @@ Row {
         implicitHeight: buttons.buttonSize
         focusPolicy: Qt.NoFocus
         hoverEnabled: true
+        readonly property bool pointerHovered: help.hovered && InputMode.pointer
         text: qsTr("Keyboard shortcuts")
         Accessible.name: text
         onClicked: buttons.host.helpVisible = !buttons.host.helpVisible
         FolioToolTip {
-            visible: help.hovered && InputMode.pointer
+            visible: help.pointerHovered
             text: help.text
         }
         contentItem: Item {
@@ -55,12 +56,12 @@ Row {
                 radius: width / 2
                 color: "transparent"
                 border.width: 1
-                border.color: help.hovered && InputMode.pointer ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.4)
+                border.color: help.pointerHovered ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.4)
                 FolioText {
                     anchors.centerIn: parent
                     text: "?"
                     size: 9
-                    color: help.hovered && InputMode.pointer ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.6)
+                    color: help.pointerHovered ? theme.foreground : Qt.alpha(theme.secondaryForeground, 0.6)
                 }
             }
         }

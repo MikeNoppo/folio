@@ -8237,6 +8237,18 @@ private slots:
         QTRY_VERIFY(tileBeta->property("pointerHovered").toBool());
         QTest::keyClick(f.window, Qt::Key_Right, Qt::ControlModifier);
         QTRY_VERIFY(!tileBeta->property("pointerHovered").toBool());
+
+        // 7. ViewButtons shortcuts (?) tooltip uses the button's InputMode, not the popup's.
+        QQuickItem *helpBtn = findVisibleItem(f.sidebar, [](QQuickItem *it) {
+            return it->property("text").toString() == QStringLiteral("Keyboard shortcuts")
+                   && it->metaObject()->indexOfProperty("pointerHovered") >= 0;
+        });
+        QVERIFY(helpBtn);
+        const QPoint helpPt = helpBtn->mapToScene(QPointF(helpBtn->width() / 2, helpBtn->height() / 2)).toPoint();
+        QTest::mouseMove(f.window, helpPt);
+        QTRY_VERIFY(helpBtn->property("pointerHovered").toBool());
+        QTest::keyClick(f.window, Qt::Key_Down);
+        QTRY_VERIFY(!helpBtn->property("pointerHovered").toBool());
     }
 };
 
