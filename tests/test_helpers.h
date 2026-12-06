@@ -701,7 +701,7 @@ protected slots:
         qmlRegisterType<DragPicture>("Folio", 1, 0, "DragPicture");
         qmlRegisterType<KineticScroll>("Folio", 1, 0, "KineticScroll");
         qmlRegisterType<HeldDrag>("Folio", 1, 0, "HeldDrag");
-        qmlRegisterUncreatableType<InputMode>("Folio", 1, 0, "InputMode", QStringLiteral("InputMode is an attached property"));
+        InputMode::registerQml();
         // Capture host state once and isolate XDG_CONFIG_HOME before any test
         // can construct Theme, Translator, or QSettings.
         initialXdgConfigHome = qgetenv("XDG_CONFIG_HOME");

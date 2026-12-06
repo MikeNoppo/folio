@@ -1,48 +1,37 @@
 #pragma once
 
 #include <QObject>
-#include <QPointer>
-#include <QQmlEngine>
+#include <QPointF>
 
-class QQuickItem;
-class QQuickWindow;
-
-class InputModeAttached : public QObject {
+// Tracks whether the user is currently navigating by keyboard or by pointer so
+// mouse hover highlights stay out of the way during keyboard navigation and
+// keyboard-only focus rings stay out of the way during mouse navigation.
+class InputMode : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool keyboard READ keyboard NOTIFY changed)
     Q_PROPERTY(bool pointer READ pointer NOTIFY changed)
 
 public:
-    explicit InputModeAttached(QObject *parent = nullptr);
-    ~InputModeAttached() override;
+    static InputMode *instance();
+    static void registerQml();
 
-    bool keyboard() const;
-    bool pointer() const { return !keyboard(); }
+    bool keyboard() const { return m_keyboard; }
+    bool pointer() const { return !m_keyboard; }
 
 signals:
     void changed();
 
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
-    class WindowInput;
+    explicit InputMode(QObject *parent = nullptr);
+    void setKeyboard(bool keyboard);
 
-    void watch(QQuickWindow *window);
-
-    QPointer<QQuickItem> m_item;
-    QPointer<WindowInput> m_tracker;
+    bool m_keyboard = true;
+    bool m_hasPointer = false;
+    QPointF m_lastPos;
+    bool m_anchorValid = false;
+    QPointF m_anchor;
+    quint64 m_generation = 0;
 };
-
-// Tracks whether the window is currently being navigated by keyboard or by
-// pointer, so hover highlights disappear during keyboard navigation and
-// keyboard-only focus rings disappear during mouse navigation.
-class InputMode : public QObject {
-    Q_OBJECT
-
-public:
-    explicit InputMode(QObject *parent = nullptr) : QObject(parent) {}
-
-    static InputModeAttached *qmlAttachedProperties(QObject *object) {
-        return new InputModeAttached(object);
-    }
-};
-
-QML_DECLARE_TYPEINFO(InputMode, QML_HAS_ATTACHED_PROPERTIES)

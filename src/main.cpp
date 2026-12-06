@@ -162,7 +162,7 @@ static void setUp(QGuiApplication &app) {
     qmlRegisterType<DragPicture>("Folio", 1, 0, "DragPicture");
     qmlRegisterType<KineticScroll>("Folio", 1, 0, "KineticScroll");
     qmlRegisterType<HeldDrag>("Folio", 1, 0, "HeldDrag");
-    qmlRegisterUncreatableType<InputMode>("Folio", 1, 0, "InputMode", QStringLiteral("InputMode is an attached property"));
+    InputMode::registerQml();
 }
 
 // `folio preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE`:

@@ -8225,6 +8225,25 @@ private slots:
         QTRY_VERIFY(dlRow->property("keyed").toBool());
         QVERIFY(!docsRow->property("pointerHovered").toBool());
 
+        // Stationary click over a hidden dismiss button while in keyboard mode
+        // opens the pinned folder instead of unpinning it.
+        const QString pinDir = home.filePath("Work/gamma");
+        f.places.pin(pinDir);
+        QQuickItem *pinRow = nullptr;
+        QTRY_VERIFY((pinRow = sidebarRowNamed("gamma")) != nullptr);
+        QQuickItem *dismissBtn = findChildProp(pinRow, "glyph", QStringLiteral("close"));
+        QVERIFY(dismissBtn);
+        const QPoint dismissPt = dismissBtn->mapToScene(QPointF(dismissBtn->width() / 2, dismissBtn->height() / 2)).toPoint();
+        QTest::mouseMove(f.window, dismissPt);
+        QTRY_VERIFY(dismissBtn->isVisible());
+        QTest::keyClick(f.window, Qt::Key_Up);
+        QTRY_VERIFY(!dismissBtn->isVisible());
+        QTest::mouseClick(f.window, Qt::LeftButton, {}, dismissPt);
+        QTRY_COMPARE(f.backend->path(), pinDir);
+        QVERIFY(f.places.isPinned(pinDir));
+        f.backend->navigate(work);
+        QTRY_COMPARE(f.backend->path(), work);
+
         // 6. Grid view: FileTile hover hides on keyboard navigation and cursor frame hides on mouse move.
         f.window->setProperty("viewMode", QStringLiteral("grid"));
         QMetaObject::invokeMethod(f.pane, "focusView");
@@ -8238,17 +8257,14 @@ private slots:
         QTest::keyClick(f.window, Qt::Key_Right, Qt::ControlModifier);
         QTRY_VERIFY(!tileBeta->property("pointerHovered").toBool());
 
-        // 7. ViewButtons shortcuts (?) tooltip uses the button's InputMode, not the popup's.
-        QQuickItem *helpBtn = findVisibleItem(f.sidebar, [](QQuickItem *it) {
-            return it->property("text").toString() == QStringLiteral("Keyboard shortcuts")
-                   && it->metaObject()->indexOfProperty("pointerHovered") >= 0;
-        });
-        QVERIFY(helpBtn);
-        const QPoint helpPt = helpBtn->mapToScene(QPointF(helpBtn->width() / 2, helpBtn->height() / 2)).toPoint();
-        QTest::mouseMove(f.window, helpPt);
-        QTRY_VERIFY(helpBtn->property("pointerHovered").toBool());
+        // 7. IconButton (e.g. path bar Back button) clears its hover highlight on keyboard navigation.
+        QQuickItem *backBtn = f.pane->findChild<QQuickItem *>("backButton");
+        QVERIFY(backBtn);
+        const QPoint backPt = backBtn->mapToScene(QPointF(backBtn->width() / 2, backBtn->height() / 2)).toPoint();
+        QTest::mouseMove(f.window, backPt);
+        QTRY_VERIFY(backBtn->property("pointerHovered").toBool());
         QTest::keyClick(f.window, Qt::Key_Down);
-        QTRY_VERIFY(!helpBtn->property("pointerHovered").toBool());
+        QTRY_VERIFY(!backBtn->property("pointerHovered").toBool());
     }
 };
 
