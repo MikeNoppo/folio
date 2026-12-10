@@ -424,6 +424,30 @@ private slots:
         QCOMPARE(polls.readAll(), before);
     }
 
+    void pluginItemsWithoutOpenArentRemembered()
+    {
+        QTemporaryDir folder, home;
+        writePlugin(folder.path(), "peers", R"({"folio": 1,
+            "poll": {"command": ["./peers"]},
+            "section": {"title": "Peers", "rows": "opened"},
+            "view": {"title": "Peers", "label": "All peers"}})",
+                    {{"peers", "#!/bin/sh\ncat <<EOF\n"
+                               "{\"items\": [{\"id\": \"desk\", \"name\": \"desk\", \"open\": {\"path\": \"" + home.path().toUtf8() + "\"}},"
+                               " {\"id\": \"phone\", \"name\": \"phone\"}]}\n"
+                               "EOF\n"}});
+        Plugins plugins("en", {folder.path()}, home.filePath("folio.conf"));
+        QTRY_COMPARE(plugins.views().value("plugin:peers").toMap().value("items").toList().size(), 2);
+
+        // Opening something with nowhere to go does nothing, so it isn't kept
+        // on the sidebar as a row that never opens.
+        Backend backend(home.path());
+        backend.setPlugins(&plugins);
+        backend.open("plugin:peers/phone");
+        QVERIFY(plugins.opened("peers").isEmpty());
+        backend.open("plugin:peers/desk");
+        QCOMPARE(plugins.opened("peers"), QStringList({"desk"}));
+    }
+
     void pluginSectionsRememberOpenedItems()
     {
         QTemporaryDir folder, home;
